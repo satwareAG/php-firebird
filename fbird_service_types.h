@@ -6,6 +6,7 @@
 
 #include "php.h"
 #include "zend.h"
+#include <stddef.h> /* offsetof() - XtOffsetOf() alias removed in PHP 8.6 (#775) */
 
 typedef struct fbird_service_s {
 	char          *hostname;
@@ -16,7 +17,7 @@ typedef struct fbird_service_s {
 } fbird_service;
 
 static inline fbird_service *fbird_service_from_obj(zend_object *obj) {
-	return (fbird_service *)((char *)obj - XtOffsetOf(fbird_service, std));
+	return (fbird_service *)((char *)obj - offsetof(fbird_service, std));
 }
 #define Z_FBIRD_SERVICE_P(zv) fbird_service_from_obj(Z_OBJ_P(zv))
 

@@ -98,6 +98,29 @@ services:
       - firebird40
       - firebird50
 
+  # PHP 8.6 (stable since 2026; compile compatibility: issue #775)
+  php86-dev:
+    build:
+      context: php
+      dockerfile: Dockerfile-8.6
+    volumes:
+      - ..:/ext
+      - fb40-data:/firebird
+    user: "${CURRENT_UID:-1000}:${CURRENT_GID:-1000}"
+    working_dir: /ext
+    command: tail -f /dev/null
+    environment:
+      - PHP_IDE_CONFIG=serverName=php-firebird-dev
+      - XDEBUG_CONFIG=client_host=host.docker.internal
+      - FIREBIRD_HOST=firebird40
+      - FIREBIRD_DB_DIR=/firebird
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - firebird30
+      - firebird40
+      - firebird50
+
   # PHP 8.4 with Firebird 3.0 Client Library
   # For testing extension compilation against Firebird 3.0 client
   php84-fb3-dev:
@@ -148,7 +171,31 @@ services:
     depends_on:
       - firebird50
 
-  # Additional matrix combinations for PHP 8.2/8.3/8.4/8.5 x FB 3/5
+  # PHP 8.6 with Firebird 5.x Client Library (issue #775)
+  php86-fb5-dev:
+    build:
+      context: php
+      dockerfile: Dockerfile-8.6-fb5
+    volumes:
+      - ..:/ext
+      - fb50-data:/firebird
+    user: "${CURRENT_UID:-1000}:${CURRENT_GID:-1000}"
+    working_dir: /ext
+    command: tail -f /dev/null
+    environment:
+      - PHP_IDE_CONFIG=serverName=php-firebird-dev
+      - XDEBUG_CONFIG=client_host=host.docker.internal
+      - FIREBIRD_HOST=firebird50
+      - FIREBIRD_DB_DIR=/firebird
+      - FIREBIRD_HOME=/opt/firebird
+      - LD_LIBRARY_PATH=/opt/firebird/lib
+      - TZ=Europe/Berlin
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      - firebird50
+
+  # Additional matrix combinations for PHP 8.2/8.3/8.4/8.5/8.6 x FB 3/5
   php82-fb3-dev:
     build: { context: php, dockerfile: Dockerfile-8.2-fb3 }
     volumes: [ "..:/ext", "fb30-data:/firebird" ]
@@ -216,6 +263,19 @@ services:
 
   php85-fb3-dev:
     build: { context: php, dockerfile: Dockerfile-8.5-fb3 }
+    volumes: [ "..:/ext", "fb30-data:/firebird" ]
+    user: "${CURRENT_UID:-1000}:${CURRENT_GID:-1000}"
+    working_dir: /ext
+    command: tail -f /dev/null
+    environment:
+      - FIREBIRD_HOST=firebird30
+      - FIREBIRD_DB_DIR=/firebird
+      - FIREBIRD_HOME=/opt/firebird
+      - LD_LIBRARY_PATH=/opt/firebird/lib
+    depends_on: [ firebird30 ]
+
+  php86-fb3-dev:
+    build: { context: php, dockerfile: Dockerfile-8.6-fb3 }
     volumes: [ "..:/ext", "fb30-data:/firebird" ]
     user: "${CURRENT_UID:-1000}:${CURRENT_GID:-1000}"
     working_dir: /ext

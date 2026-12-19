@@ -29,7 +29,7 @@ typedef struct {
 } fbird_decfloat_obj;
 
 static inline fbird_decfloat_obj *fbird_decfloat_from_obj(zend_object *obj) {
-	return (fbird_decfloat_obj *)((char *)obj - XtOffsetOf(fbird_decfloat_obj, std));
+	return (fbird_decfloat_obj *)((char *)obj - offsetof(fbird_decfloat_obj, std));
 }
 #define Z_FBIRD_DECFLOAT_P(zv) fbird_decfloat_from_obj(Z_OBJ_P(zv))
 
@@ -40,6 +40,10 @@ static zend_object *fbird_decfloat_create(zend_class_entry *ce) {
 	fbird_decfloat_obj *intern = zend_object_alloc(sizeof(fbird_decfloat_obj), ce);
 	zend_object_std_init(&intern->std, ce);
 	object_properties_init(&intern->std, ce);
+	/* #779: zend_objects_store_del() frees the object at
+	 * (char *) std - handlers->offset. Without the class handlers the standard
+	 * offset (0) applies and the engine frees &intern->std, not intern. */
+	intern->std.handlers = &fbird_decfloat_handlers;
 	return &intern->std;
 }
 
@@ -229,7 +233,7 @@ void fbird_register_decfloat_class(void)
 	fbird_decfloat_ce->create_object = fbird_decfloat_create;
 	memcpy(&fbird_decfloat_handlers, zend_get_std_object_handlers(),
 		sizeof(zend_object_handlers));
-	fbird_decfloat_handlers.offset = XtOffsetOf(fbird_decfloat_obj, std);
+	fbird_decfloat_handlers.offset = offsetof(fbird_decfloat_obj, std);
 	fbird_decfloat_handlers.free_obj = fbird_decfloat_free;
 }
 

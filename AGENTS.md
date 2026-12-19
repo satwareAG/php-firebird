@@ -76,7 +76,7 @@ Canonical flows:
 # Single container, build + specific test (preferred for RED/GREEN loops)
 bash scripts/test_matrix.sh php84-fb3-dev "" tests/<test>.phpt
 
-# Full 12-container matrix (PHP 8.2-8.5 x FB3/FB4/FB5)
+# Full 15-container matrix (PHP 8.2-8.6 x FB3/FB4/FB5)
 bash scripts/test_matrix.sh
 
 # Ad-hoc PHP script inside a running container MUST replicate the runner's
@@ -140,9 +140,16 @@ Rules:
 
 ### Local testing
 
-- `docker/docker-compose.yml` has 12 PHP containers (8.2-8.5 x FB3/FB4/FB5 client).
-- `scripts/test_matrix.sh` runs tests across all 12 containers.
+- `docker/docker-compose.yml` has 15 PHP dev containers (8.2-8.6 x FB3/FB4/FB5 client).
+- `scripts/test_matrix.sh` runs tests across all 15 containers.
 - `scripts/verify-ci-parity.sh` checks that local Docker client matches CI client.
+- Before a push, run every `scripts/check-*.sh` and the lightweight `scripts/gates/*`
+  (`issue-680-delta-negative-control.sh` builds a worktree: release pre-tag only). The header
+  parity check (#602) and the stubs sync are CI jobs too; `pdo_fbird/` keeps byte-identical
+  copies of `php_fbird_includes.h`, `firebird_utils.h` and `fbird_service_types.h`, so a
+  change to one copy goes into the same commit as the other.
+  Matrix image pins in `ci.yml` are 64 hex digits: copy them from the neighbouring row, never
+  type them (a 65-digit pin fails the job at "Initialize containers").
 - Secret scanning: `.betterleaks.toml` (betterleaks 1.9.0) suppresses the
   public Firebird default credential content-only (`^masterkey$`, anchored,
   exact-match - a longer real secret never matches, #754) and keeps exactly
@@ -194,6 +201,73 @@ Both CI and local `run-tests.php` use `--set-timeout 15` to kill hanging tests
 in 15 seconds instead of the default 60. This prevents a single hanging test from
 cascading into a 30-minute CI timeout.
 
+### run-tests.php must run sequentially (`-j1`)
+
+PHP 8.6's `run-tests.php` (copied into the tree by `phpize`, gitignored) runs
+tests in parallel by default; 8.2-8.5 run sequentially. This suite is not
+isolation-safe: every `--CLEAN--` run drops ALL leftover test databases
+(`tests/clean.inc`), and the PDO path shares one database (`FIREBIRD_DB_PATH`).
+First parallel run on an 8.6 lane: 24 of 451 tests failed with cross-test
+interference. `scripts/test.sh`, `scripts/test-local.sh` and `ci.yml` pass
+`-j1` explicitly (accepted by every supported `run-tests.php`). Any new
+invocation of `run-tests.php` does the same; `coverage.yml` and
+`sanitizers.yml` are sequential only because they pin PHP 8.3.
+
+### PHP 8.6 removed Zend API aliases (#775)
+
+The extension builds on PHP 8.2-8.6. Do not reintroduce the aliases removed in
+8.6 (`php-src` `UPGRADING.INTERNALS`, PHP 8.6 section 1):
+
+| Removed | Use |
+|---|---|
+| `XtOffsetOf(T, m)` | `offsetof(T, m)` + `<stddef.h>` |
+| `WRONG_PARAM_COUNT;` | `zend_wrong_param_count(); RETURN_THROWS();` |
+| `zval_is_true()` | `zend_is_true()` |
+| `INI_STR()` / `INI_INT()` | `FB_INI_STR()` / `FB_INI_INT()` (`php_fbird_includes.h`, version-guarded) |
+
+The `macOS arm64 (build-only)` job installs PHP with an unpinned
+`brew install php`, so it follows Homebrew and is the early-warning lane for
+the next PHP release. A new PHP major therefore shows up first as a red
+`schedule` run of `CI` on an unchanged `main` - check that job's
+`Build PHP extension` step before anything else. Shipping binaries for a new
+PHP version is a separate step: enumerate it in `release-*.yml`,
+`packages-linux.yml`, `windows-smoke.yml` and the API map in
+`.github/actions/smoke-install-extensions`.
+
+### macOS integration run (Apple Silicon, Homebrew PHP)
+
+The macOS CI job is build-only. A local run against a Firebird server on the
+Mac needs four things, all observed on 2026-12-19 with Homebrew PHP 8.6.0
+and Firebird 5.0.4 from the official pkg:
+
+- Link with an rpath for the client's own dependencies:
+  `make LDFLAGS="-Wl,-rpath,/Library/Frameworks/Firebird.framework/Versions/A/Resources"`.
+  `libfbclient.dylib` references `@rpath/lib/libtommath.dylib` and carries no rpath itself.
+- Run with `DYLD_LIBRARY_PATH=/Library/Frameworks/Firebird.framework/Versions/A/Resources/lib`:
+  the auth plugins (`libSrp`, `libChaCha`) reference `@rpath/lib/libfbclient.dylib`,
+  which PHP's own rpaths cannot resolve.
+- Use `FIREBIRD_HOST=127.0.0.1`, not `localhost`. On macOS a `localhost:` connection runs the
+  engine inside the client process (loopback provider), which fails on `/tmp/firebird`
+  (mode 0770, owner `firebird`).
+- `composer install --no-scripts` first: six tests load `vendor/autoload.php`.
+  `tests/issue779_decfloat_object_handlers.phpt` skips there (it needs `/proc/self/maps`).
+
+### Windows integration run (standalone phpize)
+
+Works with an official NTS runtime, its matching devel pack, the
+php-sdk-binary-tools on `PATH` (for `bison`, `sed`, `re2c`) and a Firebird SDK
+directory (`phpize`, then `configure --with-php-build=<deps> --with-firebird=<sdk>
+--with-pdo-fbird=<sdk>`, then `nmake`), verified 2026-12-19 with PHP 8.4 and
+VS 2022 Build Tools:
+
+- Rename `pdo_fbird\config.w32` away first. `phpize` also picks up the nested
+  file, `--with-pdo-fbird` is registered twice, and `pdo_fbird` is then silently
+  dropped from the Makefile while `nmake` still returns 0. CI uses the buildtree
+  layout and is not affected (#783).
+- Flatten the pdo_fbird sources to the root first (the step
+  `release-windows.yml` calls "Flatten pdo_fbird sources for Windows build").
+- `tests/issue779_decfloat_object_handlers.phpt` skips there (it relies on glibc).
+
 ### zpp default/forwarding changes require wire-observation tests in the same PR (#681)
 
 The #671 class: a zpp-parsed argument (`sync`) silently DISCARDED, plus a
@@ -237,7 +311,7 @@ observable). Meta-rule the oracle taught us: attribute every RED before trusting
 it - the first negative-control run failed for an unrelated cause and masked the
 real defect behind it.
 
-### The 12-lane matrix shares one tree: no branch switches mid-run
+### The 15-lane matrix shares one tree: no branch switches mid-run
 
 All matrix lanes bind-mount the same working tree (`..:/ext`). A `git checkout`
 while `scripts/test_matrix.sh` runs swaps the tree under live lanes: tests vanish
@@ -289,6 +363,19 @@ PHP-FPM workers. When in doubt, let the IStatus leak rather than risk a crash.
 by hostname) fails gracefully. See `tests/client_coverage/fb3_wire_protocol.phpt` for the
 correct pattern.
 
+### Every `Firebird\*` class installs its handlers in create_object (#779)
+
+`zend_objects_store_del()` frees an object at `(char *) std - handlers->offset`.
+With the standard handlers (`offset` 0) and `std` behind payload bytes, the
+engine frees `&intern->std`, not `intern`: silent heap corruption under the
+Zend MM, random shutdown SIGSEGVs later. Every `*_create()` therefore ends
+with `intern->std.handlers = &<class>_handlers;`. Oracle:
+`tests/issue779_decfloat_object_handlers.phpt` runs a create/free loop in a
+child with `USE_ZEND_ALLOC=0`, where the C library aborts on the misaligned
+free (no sanitizer needed). Use the same child-process trick for any suspected
+invalid free: the Zend MM hides it, `USE_ZEND_ALLOC=0` (with or without
+valgrind) shows it.
+
 ---
 
 ## Release Procedure
@@ -303,7 +390,7 @@ correct pattern.
 
 1. **Verify CI green**: `bash scripts/verify-ci-green.sh` - the 4 gated workflows must pass (ci, code-quality, sanitizers, coverage). doctrine-downstream is dispatched automatically when gating paths (C/C++, pdo_fbird, stubs) changed since the last release tag and waited out to green; otherwise the run is skipped (PR/weekly coverage stands). Rejects runs whose head SHA does not match the local branch head. Auto-retries queue-starvation false-reds once (ALL failing jobs cancelled with zero executed steps, #663); waits up to `CI_GREEN_RERUN_TIMEOUT` s (default 1500) per starved workflow, so worst case adds ~25 min per affected workflow.
 2. **Verify CI parity**: `bash scripts/verify-ci-parity.sh` - local Docker client must match CI
-3. **Run local test matrix**: `bash scripts/test_matrix.sh` - all 12 containers must pass (PHP 8.2-8.5 x FB 3.0/4.0/5.0)
+3. **Run local test matrix**: `bash scripts/test_matrix.sh` - all 15 containers must pass (PHP 8.2-8.6 x FB 3.0/4.0/5.0)
    - **3.5 Run tag-gate delta (#680)**: `bash scripts/test-delta.sh <previous-release-tag> "tests/issue671* tests/issue682*" php84-fb3-dev` - build the previous release tag in a disposable worktree, run the CURRENT wire-behavior oracle suite against it, and ADJUDICATE every behavior delta with a `scripts/delta-allowlist.txt` entry (reason + CHANGELOG/UPGRADING reference). Unadjudicated deltas fail the gate; the negative control is `bash scripts/gates/issue-680-delta-negative-control.sh` (seeds the #671 regression into the previous tag and requires the delta run to catch it).
 4. **Run amicron-platform downstream**: `AMICRON_PLATFORM_DIR=<local private checkout> DBPASS=<dedicated test DB password> bash scripts/test-amicron-platform.sh` - verify customer stack (checkout paths are environment-specific; this public repo never records internal filesystem paths). The test DB password is the platform checkout's `.env.test.local` `DBPASSWORD` - the compose-default masterkey does not work against the dedicated test stack (#749)
 5. **Verify version stamps**: `bash scripts/check-version-stamps.sh`

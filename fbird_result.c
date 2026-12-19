@@ -318,7 +318,7 @@ static int _php_fbird_var_zval(zval *val, void *data, int type, int len,
 			unsigned year, month, day, hours, minutes, seconds, fractions;
 
 			if((type & ~1) == SQL_TIME_TZ){
-				format = INI_STR("fbird.timeformat");
+				format = FB_INI_STR("fbird.timeformat");
 				fbu_decode_time_tz(FBG(master_instance), (ISC_TIME_TZ *) data, &hours, &minutes, &seconds, &fractions, sizeof(timeZoneBuffer), timeZoneBuffer);
 				/* OO API: Populate struct tm directly from decoded components */
 				memset(&t, 0, sizeof(t));
@@ -327,7 +327,7 @@ static int _php_fbird_var_zval(zval *val, void *data, int type, int len,
 				t.tm_sec = (int)seconds;
 				/* fractions (10000ths of second) not representable in struct tm */
 			} else {
-				format = INI_STR("fbird.timestampformat");
+				format = FB_INI_STR("fbird.timestampformat");
 				fbu_decode_timestamp_tz(FBG(master_instance), (ISC_TIMESTAMP_TZ *) data, &year, &month, &day, &hours, &minutes, &seconds, &fractions, sizeof(timeZoneBuffer), timeZoneBuffer);
 				/* OO API: Populate struct tm directly from decoded components */
 				memset(&t, 0, sizeof(t));
@@ -360,7 +360,7 @@ static int _php_fbird_var_zval(zval *val, void *data, int type, int len,
 			break;
 #endif
 		case SQL_TIMESTAMP:
-			format = INI_STR("fbird.timestampformat");
+			format = FB_INI_STR("fbird.timestampformat");
 			{
 				/* OO API: Use fbu_decode_timestamp() instead of legacy isc_decode_timestamp() */
 				unsigned ts_year, ts_month, ts_day, ts_hours, ts_minutes, ts_seconds, ts_fractions;
@@ -377,7 +377,7 @@ static int _php_fbird_var_zval(zval *val, void *data, int type, int len,
 			}
 			goto format_date_time;
 		case SQL_TYPE_DATE:
-			format = INI_STR("fbird.dateformat");
+			format = FB_INI_STR("fbird.dateformat");
 			{
 				/* OO API: Use fbu_decode_date() instead of legacy isc_decode_sql_date() */
 				unsigned d_year, d_month, d_day;
@@ -389,7 +389,7 @@ static int _php_fbird_var_zval(zval *val, void *data, int type, int len,
 			}
 			goto format_date_time;
 		case SQL_TYPE_TIME:
-			format = INI_STR("fbird.timeformat");
+			format = FB_INI_STR("fbird.timeformat");
 			{
 				/* OO API: Use fbu_decode_time() instead of legacy isc_decode_sql_time() */
 				unsigned t_hours, t_minutes, t_seconds, t_fractions;
@@ -443,7 +443,7 @@ format_date_time:
                 /* TIMESTAMP/DATE: Deterministic behavior — convert to epoch
                  * using PHP's configured timezone (date.timezone). This avoids
                  * dependence on the host OS timezone. */
-                const char *php_tz = INI_STR("date.timezone");
+                const char *php_tz = FB_INI_STR("date.timezone");
                 time_t timestamp = fbird_mktime_with_tz(&t, php_tz);
                 ZVAL_LONG(val, timestamp);
             } else {

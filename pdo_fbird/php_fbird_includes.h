@@ -28,6 +28,19 @@
 #define SQLDA_CURRENT_VERSION SQLDA_VERSION1
 #endif
 
+/* PHP version compatibility (#775): PHP 8.6 removed the INI_STR()/INI_INT()
+ * aliases (php-src #21146) and zend_ini_string() now returns const char*.
+ * FB_INI_STR keeps the pre-8.6 INI_STR() contract (char* to read-only INI
+ * storage). Both spellings read the current (non-orig) value; unset entries
+ * yield NULL (STR) / 0 (INT). */
+#if PHP_VERSION_ID >= 80600
+#define FB_INI_STR(name) ((char *) zend_ini_string_literal(name))
+#define FB_INI_INT(name) zend_ini_long_literal(name)
+#else
+#define FB_INI_STR(name) INI_STR(name)
+#define FB_INI_INT(name) INI_INT(name)
+#endif
+
 /* Maximum TPB (Transaction Parameter Buffer) size.
  * Used by fbird_transaction struct for stored_tpb field (#566). */
 #define TPB_MAX_SIZE 2048

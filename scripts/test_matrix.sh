@@ -7,7 +7,7 @@ source "$(dirname "$0")/lib/clean-artifacts.sh"
 # Modern implementation of test runner across PHP versions
 # Usage: ./test_matrix.sh [container_name] [firebird_server] [test_files...]
 # Example: ./test_matrix.sh php83-dev
-# Example: ./test_matrix.sh php85-fb5-dev firebird50
+# Example: ./test_matrix.sh php86-fb5-dev firebird50
 # Example: ./test_matrix.sh php84-fb3-dev "" tests/fbird_blob_001.phpt
 # Example (all versions, specific test): ./test_matrix.sh "" "" tests/fbird_blob_001.phpt
 #
@@ -69,6 +69,7 @@ else
         "php83-fb3-dev" "php83-dev" "php83-fb5-dev"
         "php84-fb3-dev" "php84-dev" "php84-fb5-dev"
         "php85-fb3-dev" "php85-dev" "php85-fb5-dev"
+        "php86-fb3-dev" "php86-dev" "php86-fb5-dev"
     )
 fi
 

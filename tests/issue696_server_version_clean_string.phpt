@@ -35,8 +35,11 @@ $v = fbird_server_version($c);
 var_dump(is_string($v));
 
 // Exactly one clean version string, nothing before or after.
+// The platform prefix follows the server OS: LI (Linux), WI (Windows),
+// UA (macOS); the oracle stays anchored so any prefix byte or merged
+// fragment still fails.
 $clean = is_string($v)
-    && preg_match('/^(LI|WI)-V\d+\.\d+\.\d+\.\d+ Firebird \d+\.\d+$/', $v) === 1;
+    && preg_match('/^[A-Z]{2,6}-V\d+\.\d+\.\d+\.\d+ Firebird \d+\.\d+$/', $v) === 1;
 var_dump($clean);
 
 // No binary/control bytes (length prefixes show up as octets < 0x20 or > 0x7e).

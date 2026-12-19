@@ -24,13 +24,15 @@
 # Matrix Testing:
 #   The 'matrix' mode runs the full test suite across:
 #     - php82-fb3-dev (PHP 8.2 + Firebird 3.0) - oldest supported
-#     - php85-fb5-dev (PHP 8.5 + Firebird 5.0) - newest supported
+#     - php85-fb5-dev (PHP 8.5 + Firebird 5.0)
+#     - php86-fb5-dev (PHP 8.6 + Firebird 5.0) - newest supported
 #
 # Examples:
 #   ./scripts/qa.sh --mode fast                    # Quick static analysis
 #   ./scripts/qa.sh --mode matrix                  # Test oldest + newest combinations
 #   ./scripts/qa.sh --valgrind --container php82-fb3-dev  # Valgrind on PHP 8.2/FB3
 #   ./scripts/qa.sh --valgrind --container php85-fb5-dev  # Valgrind on PHP 8.5/FB5
+#   ./scripts/qa.sh --valgrind --container php86-fb5-dev  # Valgrind on PHP 8.6/FB5
 #   ./scripts/qa.sh --asan                         # ASan with php83-asan container
 
 set -e
@@ -120,7 +122,8 @@ if [ "$MODE" == "matrix" ]; then
     MATRIX_CONFIGS=(
         "php82-fb3-dev:firebird30:PHP 8.2 + Firebird 3.0 (oldest)"
         "php84-fb3-dev:firebird30:PHP 8.4 + Firebird 3.0 (amicron-platform)"
-        "php85-fb5-dev:firebird50:PHP 8.5 + Firebird 5.0 (newest)"
+        "php85-fb5-dev:firebird50:PHP 8.5 + Firebird 5.0"
+        "php86-fb5-dev:firebird50:PHP 8.6 + Firebird 5.0 (newest)"
     )
     
     MATRIX_FAILED=0

@@ -40,6 +40,10 @@ static zend_object *fbird_decfloat_create(zend_class_entry *ce) {
 	fbird_decfloat_obj *intern = zend_object_alloc(sizeof(fbird_decfloat_obj), ce);
 	zend_object_std_init(&intern->std, ce);
 	object_properties_init(&intern->std, ce);
+	/* #779: zend_objects_store_del() frees the object at
+	 * (char *) std - handlers->offset. Without the class handlers the standard
+	 * offset (0) applies and the engine frees &intern->std, not intern. */
+	intern->std.handlers = &fbird_decfloat_handlers;
 	return &intern->std;
 }
 

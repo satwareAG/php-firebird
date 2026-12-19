@@ -93,7 +93,7 @@ Download from the [Releases Page](https://github.com/satwareAG/php-firebird/rele
 ### Docker Development (Primary)
 
 Docker is the primary and fully-supported local development flow. It mirrors
-CI exactly (same official Firebird clients, 12-container PHP 8.2-8.5 x
+CI exactly (same official Firebird clients, 15-container PHP 8.2-8.6 x
 FB 3.0/4.0/5.0 test matrix), and all build/test tooling assumes it.
 
 ```bash
@@ -117,7 +117,7 @@ step (single test, single container, or the full matrix):
 
 ```bash
 bash scripts/test_matrix.sh php83-dev "" tests/fbird_blob_001.phpt  # one container, one test
-bash scripts/test_matrix.sh                                          # full 12-container matrix
+bash scripts/test_matrix.sh                                          # full 15-container matrix
 ```
 
 ### Native Installation (Alternative for local development)
@@ -662,7 +662,7 @@ php run-tests.php \
   tests/fbird_connect_001.phpt
 ```
 
-The CI runs 389 `.phpt` tests across 12 containers (PHP 8.2-8.5 x FB 3.0/4.0/5.0).
+The CI runs the `.phpt` suite across 15 containers (PHP 8.2-8.6 x FB 3.0/4.0/5.0).
 
 ### Test Environment Setup
 ```bash

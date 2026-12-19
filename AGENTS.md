@@ -143,6 +143,13 @@ Rules:
 - `docker/docker-compose.yml` has 15 PHP dev containers (8.2-8.6 x FB3/FB4/FB5 client).
 - `scripts/test_matrix.sh` runs tests across all 15 containers.
 - `scripts/verify-ci-parity.sh` checks that local Docker client matches CI client.
+- Before a push, run every `scripts/check-*.sh` and the lightweight `scripts/gates/*`
+  (`issue-680-delta-negative-control.sh` builds a worktree: release pre-tag only). The header
+  parity check (#602) and the stubs sync are CI jobs too; `pdo_fbird/` keeps byte-identical
+  copies of `php_fbird_includes.h`, `firebird_utils.h` and `fbird_service_types.h`, so a
+  change to one copy goes into the same commit as the other.
+  Matrix image pins in `ci.yml` are 64 hex digits: copy them from the neighbouring row, never
+  type them (a 65-digit pin fails the job at "Initialize containers").
 - Secret scanning: `.betterleaks.toml` (betterleaks 1.9.0) suppresses the
   public Firebird default credential content-only (`^masterkey$`, anchored,
   exact-match - a longer real secret never matches, #754) and keeps exactly

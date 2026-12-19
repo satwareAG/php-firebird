@@ -140,7 +140,7 @@ jobs:
           # PHP 8.6 combinations (full row - issue #775)
           - php-version: '8.6'
             firebird-version: '3.0'
-            firebird-image: 'firebirdsql/firebird:3@sha256:13208a06d768e957e0296f3a544c658bfb1c1031cdf322f4e5fa9bb9368ce6015'
+            firebird-image: 'firebirdsql/firebird:3@sha256:13208a06d768e957e029f3a544c658bfb1c1031cdf322f4e5fa9bb9368ce6015'
             fb-client-version: '3.0'
             db-path: '/var/lib/firebird/data/test.fdb'
           - php-version: '8.6'

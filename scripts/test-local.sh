@@ -170,8 +170,11 @@ docker run --rm \
         echo "--- Running tests: '"${TEST_PATH}"' ---"
         echo ""
         # jane: use || to capture exit code because set -e would exit before reaching $?
+        # -j1: the run-tests.php shipped with PHP 8.6 runs in parallel by
+        # default; this suite is not isolation-safe (see scripts/test.sh, #775).
         TEST_PHP_EXECUTABLE=$(which php) \
         php run-tests.php \
+            -j1 \
             -d extension="${FIREBIRD_SO}" \
             -d extension="${PDO_FBIRD_SO}" \
             -p "$(which php)" \

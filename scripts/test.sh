@@ -83,7 +83,12 @@ if [ -d "tests" ]; then
     if ! php -n -r 'exit(extension_loaded("pcntl") ? 0 : 1);' 2>/dev/null; then
         EXT_ARGS="$EXT_ARGS -d extension=pcntl"
     fi
-    TEST_PHP_EXECUTABLE=$(which php) TEST_PHP_ARGS="-n" php -n run-tests.php --set-timeout 15 $EXT_ARGS $TARGET
+    # -j1 forces sequential execution. PHP 8.6's run-tests.php (copied by
+    # phpize) runs in parallel by default; this suite is not isolation-safe
+    # (every --CLEAN-- run drops ALL leftover test databases, the PDO path
+    # shares one database). See AGENTS.md "run-tests.php must run
+    # sequentially" (#775).
+    TEST_PHP_EXECUTABLE=$(which php) TEST_PHP_ARGS="-n" php -n run-tests.php -j1 --set-timeout 15 $EXT_ARGS $TARGET
 else
     log_warn "No test directory found. Skipping tests."
 fi

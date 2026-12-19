@@ -45,11 +45,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Matrix: PHP 8.2/8.3/8.4/8.5 × FB 3.0/4.0/5.0 = 12 combinations
+          # Matrix: PHP 8.2/8.3/8.4/8.5/8.6 × FB 3.0/4.0/5.0 = 15 combinations
           # PHP 8.2: Minimum supported (PHP 8.1 dropped in v7.2.0)
           # PHP 8.3: Intermediate — full row (FB 3.0, 4.0, 5.0) as of issue #97
           # PHP 8.4: Current recommended
-          # PHP 8.5: Current latest stable (released 2025-11-20, active support until 2027-12-31) — issue #98
+          # PHP 8.5: Previous latest stable (released 2025-11-20, active support until 2027-12-31) — issue #98
+          # PHP 8.6: Latest stable - full row (compile compatibility: issue #775)
           # FB 3.0: Stable with modern auth (Srp) — actively supported
           # FB 4.0: Batch ops, time zones, DECFLOAT, INT128 (FB_API_VER=40) — actively supported
           # FB 5.0: Latest features, scrollable cursors — actively supported
@@ -131,6 +132,23 @@ jobs:
             fb-client-version: '4.0'
             db-path: '/var/lib/firebird/data/test.fdb'
           - php-version: '8.5'
+            firebird-version: '5.0'
+            firebird-image: 'firebirdsql/firebird:5@sha256:1529560400fc7847f015c57fc9d70729c44d9a9d8f9000df19c5ce1950b4c202'
+            fb-client-version: '5.0'
+            db-path: '/var/lib/firebird/data/test.fdb'
+
+          # PHP 8.6 combinations (full row - issue #775)
+          - php-version: '8.6'
+            firebird-version: '3.0'
+            firebird-image: 'firebirdsql/firebird:3@sha256:13208a06d768e957e0296f3a544c658bfb1c1031cdf322f4e5fa9bb9368ce6015'
+            fb-client-version: '3.0'
+            db-path: '/var/lib/firebird/data/test.fdb'
+          - php-version: '8.6'
+            firebird-version: '4.0'
+            firebird-image: 'firebirdsql/firebird:4@sha256:456aeb748f6f70a4adbc910a2adc56f4d43270bcdf12808c47ca6e9603c6b17e'
+            fb-client-version: '4.0'
+            db-path: '/var/lib/firebird/data/test.fdb'
+          - php-version: '8.6'
             firebird-version: '5.0'
             firebird-image: 'firebirdsql/firebird:5@sha256:1529560400fc7847f015c57fc9d70729c44d9a9d8f9000df19c5ce1950b4c202'
             fb-client-version: '5.0'
@@ -266,10 +284,14 @@ jobs:
           echo "  Extensions: ${EXT_FLAGS}"
 
           echo "Running all PHPT tests..."
+          # -j1 forces sequential execution: PHP 8.6's run-tests.php runs in
+          # parallel by default and this suite is not isolation-safe (shared
+          # PDO database, --CLEAN-- drops every leftover test database).
           TEST_PHP_EXECUTABLE="$(which php)" \
           php run-tests.php \
             ${EXT_FLAGS} \
             -p "$(which php)" \
+            -j1 \
             --set-timeout 15 \
             tests/ || TEST_RESULT=$?
 

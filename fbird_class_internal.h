@@ -18,7 +18,7 @@ typedef struct {
 	zend_object    std;
 } fbird_connection_obj;
 static inline fbird_connection_obj *fbird_connection_from_obj(zend_object *obj) {
-	return (fbird_connection_obj *)((char *)obj - XtOffsetOf(fbird_connection_obj, std));
+	return (fbird_connection_obj *)((char *)obj - offsetof(fbird_connection_obj, std));
 }
 #define Z_FBIRD_CONNECTION_P(zv) fbird_connection_from_obj(Z_OBJ_P(zv))
 extern zend_object_handlers fbird_connection_handlers;
@@ -34,7 +34,7 @@ typedef struct {
 	zend_object    std;
 } fbird_transaction_obj;
 static inline fbird_transaction_obj *fbird_transaction_from_obj(zend_object *obj) {
-	return (fbird_transaction_obj *)((char *)obj - XtOffsetOf(fbird_transaction_obj, std));
+	return (fbird_transaction_obj *)((char *)obj - offsetof(fbird_transaction_obj, std));
 }
 #define Z_FBIRD_TRANSACTION_P(zv) fbird_transaction_from_obj(Z_OBJ_P(zv))
 extern zend_object_handlers fbird_transaction_handlers;
@@ -48,7 +48,7 @@ typedef struct {
 	zend_object    std;
 } fbird_statement_obj;
 static inline fbird_statement_obj *fbird_statement_from_obj(zend_object *obj) {
-	return (fbird_statement_obj *)((char *)obj - XtOffsetOf(fbird_statement_obj, std));
+	return (fbird_statement_obj *)((char *)obj - offsetof(fbird_statement_obj, std));
 }
 #define Z_FBIRD_STATEMENT_P(zv) fbird_statement_from_obj(Z_OBJ_P(zv))
 extern zend_object_handlers fbird_statement_handlers;
@@ -62,7 +62,7 @@ typedef struct {
 	zend_object    std;
 } fbird_resultset_obj;
 static inline fbird_resultset_obj *fbird_resultset_from_obj(zend_object *obj) {
-	return (fbird_resultset_obj *)((char *)obj - XtOffsetOf(fbird_resultset_obj, std));
+	return (fbird_resultset_obj *)((char *)obj - offsetof(fbird_resultset_obj, std));
 }
 #define Z_FBIRD_RESULTSET_P(zv) fbird_resultset_from_obj(Z_OBJ_P(zv))
 extern zend_object_handlers fbird_resultset_handlers;
@@ -78,7 +78,7 @@ typedef struct {
 	zend_object    std;
 } fbird_blob_obj;
 static inline fbird_blob_obj *fbird_blob_from_obj(zend_object *obj) {
-	return (fbird_blob_obj *)((char *)obj - XtOffsetOf(fbird_blob_obj, std));
+	return (fbird_blob_obj *)((char *)obj - offsetof(fbird_blob_obj, std));
 }
 #define Z_FBIRD_BLOB_P(zv) fbird_blob_from_obj(Z_OBJ_P(zv))
 extern zend_object_handlers fbird_blob_handlers;
@@ -98,7 +98,7 @@ typedef struct {
 	zend_object  std;
 } fbird_event_obj;
 static inline fbird_event_obj *fbird_event_from_obj(zend_object *obj) {
-	return (fbird_event_obj *)((char *)obj - XtOffsetOf(fbird_event_obj, std));
+	return (fbird_event_obj *)((char *)obj - offsetof(fbird_event_obj, std));
 }
 #define Z_FBIRD_EVENT_P(zv) fbird_event_from_obj(Z_OBJ_P(zv))
 extern zend_object_handlers fbird_event_handlers;
@@ -119,7 +119,7 @@ typedef struct {
 	zend_object  std;
 } fbird_batch_obj;
 static inline fbird_batch_obj *fbird_batch_from_obj(zend_object *obj) {
-	return (fbird_batch_obj *)((char *)obj - XtOffsetOf(fbird_batch_obj, std));
+	return (fbird_batch_obj *)((char *)obj - offsetof(fbird_batch_obj, std));
 }
 #define Z_FBIRD_BATCH_P(zv) fbird_batch_from_obj(Z_OBJ_P(zv))
 extern zend_object_handlers fbird_batch_handlers;

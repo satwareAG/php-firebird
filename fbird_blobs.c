@@ -157,7 +157,7 @@ static const php_stream_ops fbird_blob_stream_ops = {
 #define PARSE_PARAMETERS \
 	switch (ZEND_NUM_ARGS()) { \
 		default: \
-			WRONG_PARAM_COUNT; \
+			zend_wrong_param_count(); RETURN_THROWS(); \
 		case 1: \
 			if (FAILURE == zend_parse_parameters(1, "s", &blob_id, &blob_id_len)) { \
 				RETURN_FALSE; \
@@ -724,7 +724,7 @@ PHP_FUNCTION(fbird_blob_info)
 	} else if (ZEND_NUM_ARGS() == 2) {
 		if (zend_parse_parameters(2, "zz", &link, &arg1) == FAILURE) RETURN_FALSE;
 	} else {
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	// Check if arg1 is a stream, blob resource, Firebird\Blob object, or blob ID string

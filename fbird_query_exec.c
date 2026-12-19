@@ -1225,13 +1225,13 @@ PHP_FUNCTION(fbird_query)
 	int explicit_create = 0;
 
 	if (argc < 1) {
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	args = safe_emalloc(argc, sizeof(zval), 0);
 	if (zend_get_parameters_array_ex(argc, args) == FAILURE) {
 		efree(args);
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	/* Flexible argument parsing handling optional params and placeholders */
@@ -1510,13 +1510,13 @@ PHP_FUNCTION(fbird_prepare)
 	fbird_query *fb_query;
 
 	if (argc < 1) {
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	args = safe_emalloc(argc, sizeof(zval), 0);
 	if (zend_get_parameters_array_ex(argc, args) == FAILURE) {
 		efree(args);
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	/* Phase E: Accept both resources AND Connection/Transaction objects */
@@ -1681,13 +1681,13 @@ PHP_FUNCTION(fbird_execute)
 	fbird_query *fb_query;
 
 	if (argc < 1) {
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	args = safe_emalloc(argc, sizeof(zval), 0);
 	if (zend_get_parameters_array_ex(argc, args) == FAILURE) {
 		efree(args);
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	/* Validate first argument: query resource OR Firebird\ResultSet/Statement object.

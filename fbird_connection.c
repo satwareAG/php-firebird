@@ -382,19 +382,19 @@ zend_resource *_php_fbird_connect_link(
 	zend_resource *result_res = NULL;
 
 	/* Apply INI-based defaults for empty args */
-	if (!len[DB] && (c = INI_STR("fbird.default_db"))) {
+	if (!len[DB] && (c = FB_INI_STR("fbird.default_db"))) {
 		args[DB] = c;
 		len[DB] = strlen(c);
 	}
-	if (!len[USER] && (c = INI_STR("fbird.default_user"))) {
+	if (!len[USER] && (c = FB_INI_STR("fbird.default_user"))) {
 		args[USER] = c;
 		len[USER] = strlen(c);
 	}
-	if (!len[PASS] && (c = INI_STR("fbird.default_password"))) {
+	if (!len[PASS] && (c = FB_INI_STR("fbird.default_password"))) {
 		args[PASS] = c;
 		len[PASS] = strlen(c);
 	}
-	if (!len[CSET] && (c = INI_STR("fbird.default_charset"))) {
+	if (!len[CSET] && (c = FB_INI_STR("fbird.default_charset"))) {
 		args[CSET] = c;
 		len[CSET] = strlen(c);
 	}
@@ -497,7 +497,7 @@ zend_resource *_php_fbird_connect_link(
 
 		/* no link found, so we have to open one */
 
-		if ((l = INI_INT("fbird.max_links")) != -1 && FBG(num_links) >= l) {
+		if ((l = FB_INI_INT("fbird.max_links")) != -1 && FBG(num_links) >= l) {
 			_php_fbird_module_error("Too many open links (%ld)", FBG(num_links));
 			return NULL;
 		}
@@ -508,7 +508,7 @@ zend_resource *_php_fbird_connect_link(
 		}
 
 		/* use non-persistent if allowed number of persistent links is exceeded */
-		if (!persistent || ((l = INI_INT("fbird.max_persistent") != -1) && FBG(num_persistent) >= l)) {
+		if (!persistent || ((l = FB_INI_INT("fbird.max_persistent") != -1) && FBG(num_persistent) >= l)) {
 			fb_link = (fbird_db_link *) emalloc(sizeof(fbird_db_link));
 			result_res = zend_register_resource(fb_link, le_link);
 		} else {
@@ -602,7 +602,7 @@ PHP_FUNCTION(fbird_connect)
 
 PHP_FUNCTION(fbird_pconnect)
 {
-	_php_fbird_connect(INTERNAL_FUNCTION_PARAM_PASSTHRU, INI_INT("fbird.allow_persistent"));
+	_php_fbird_connect(INTERNAL_FUNCTION_PARAM_PASSTHRU, FB_INI_INT("fbird.allow_persistent"));
 }
 
 /* Helper function for consolidated resource validation with proper error differentiation */

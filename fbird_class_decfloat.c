@@ -29,7 +29,7 @@ typedef struct {
 } fbird_decfloat_obj;
 
 static inline fbird_decfloat_obj *fbird_decfloat_from_obj(zend_object *obj) {
-	return (fbird_decfloat_obj *)((char *)obj - XtOffsetOf(fbird_decfloat_obj, std));
+	return (fbird_decfloat_obj *)((char *)obj - offsetof(fbird_decfloat_obj, std));
 }
 #define Z_FBIRD_DECFLOAT_P(zv) fbird_decfloat_from_obj(Z_OBJ_P(zv))
 
@@ -229,7 +229,7 @@ void fbird_register_decfloat_class(void)
 	fbird_decfloat_ce->create_object = fbird_decfloat_create;
 	memcpy(&fbird_decfloat_handlers, zend_get_std_object_handlers(),
 		sizeof(zend_object_handlers));
-	fbird_decfloat_handlers.offset = XtOffsetOf(fbird_decfloat_obj, std);
+	fbird_decfloat_handlers.offset = offsetof(fbird_decfloat_obj, std);
 	fbird_decfloat_handlers.free_obj = fbird_decfloat_free;
 }
 

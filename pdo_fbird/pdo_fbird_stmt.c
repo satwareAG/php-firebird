@@ -884,7 +884,7 @@ static int pdo_fbird_stmt_param_hook(pdo_stmt_t *stmt,
 			break;
 		}
 		case SQL_BOOLEAN: {
-			unsigned char v = zval_is_true(val) ? 1 : 0;
+			unsigned char v = zend_is_true(val) ? 1 : 0;
 			*dest = v;
 			break;
 		}

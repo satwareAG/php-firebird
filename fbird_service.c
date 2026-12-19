@@ -246,7 +246,7 @@ PHP_FUNCTION(fbird_service_attach)
 
 	/* Fall back to INI defaults if user/password not provided (Issue #71) */
 	if (ulen == 0) {
-		char *ini_user = INI_STR("fbird.default_user");
+		char *ini_user = FB_INI_STR("fbird.default_user");
 		if (ini_user && *ini_user) {
 			user = ini_user;
 			ulen = strlen(ini_user);
@@ -254,7 +254,7 @@ PHP_FUNCTION(fbird_service_attach)
 	}
 
 	if (plen == 0) {
-		char *ini_pass = INI_STR("fbird.default_password");
+		char *ini_pass = FB_INI_STR("fbird.default_password");
 		if (ini_pass && *ini_pass) {
 			pass = ini_pass;
 			plen = strlen(ini_pass);

@@ -649,7 +649,7 @@ static bool pdo_fbird_handle_set_attribute(pdo_dbh_t *dbh, zend_long attr, zval 
 	pdo_fbird_db_handle *H = (pdo_fbird_db_handle *)dbh->driver_data;
 	switch (attr) {
 		case PDO_ATTR_AUTOCOMMIT:
-			H->autocommit = zval_is_true(val) ? 1 : 0;
+			H->autocommit = zend_is_true(val) ? 1 : 0;
 			return true;
 		case PDO_FBIRD_ATTR_DIALECT:
 			{
@@ -692,7 +692,7 @@ static bool pdo_fbird_handle_set_attribute(pdo_dbh_t *dbh, zend_long attr, zval 
 			return true;
 		}
 		case PDO_FBIRD_ATTR_WRITABLE_TRANSACTION:
-			H->writable = zval_is_true(val) ? 1 : 0;
+			H->writable = zend_is_true(val) ? 1 : 0;
 			return true;
 		case PDO_FBIRD_ATTR_DATE_FORMAT:
 			if (H->date_format) efree(H->date_format);
@@ -707,7 +707,7 @@ static bool pdo_fbird_handle_set_attribute(pdo_dbh_t *dbh, zend_long attr, zval 
 			H->timestamp_format = estrdup(Z_STRVAL_P(val));
 			return true;
 		case PDO_FBIRD_ATTR_FETCH_TABLE_NAMES:
-			H->fetch_table_names = zval_is_true(val) ? 1 : 0;
+			H->fetch_table_names = zend_is_true(val) ? 1 : 0;
 			return true;
 		case PDO_FBIRD_ATTR_SET_BIND: {
 			/* Execute SET BIND statement (Firebird 4+ only) */
@@ -784,7 +784,7 @@ static bool pdo_fbird_handle_set_attribute(pdo_dbh_t *dbh, zend_long attr, zval 
 			zval *z_opts = zend_hash_str_find(ht, "options", sizeof("options") - 1);
 			zend_long opts = z_opts ? zval_get_long(z_opts) : 0;
 			zval *z_verbose = zend_hash_str_find(ht, "verbose", sizeof("verbose") - 1);
-			int verbose = z_verbose ? zval_is_true(z_verbose) : 0;
+			int verbose = z_verbose ? zend_is_true(z_verbose) : 0;
 
 			char operation = (attr == PDO_FBIRD_ATTR_SERVICE_BACKUP)
 				? isc_action_svc_backup : isc_action_svc_restore;

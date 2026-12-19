@@ -160,7 +160,7 @@ PHP_FUNCTION(fbird_wait_event)
 
 	/* Validate argument count: 1-16 (optional link + 1-15 event names) */
 	if (ZEND_NUM_ARGS() < 1 || ZEND_NUM_ARGS() > 16) {
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "+", &args, &num_args) == FAILURE) {
@@ -195,7 +195,7 @@ PHP_FUNCTION(fbird_wait_event)
 			RETURN_THROWS();
 		}
 		if (ZEND_NUM_ARGS() > 15) {
-			WRONG_PARAM_COUNT;
+			zend_wrong_param_count(); RETURN_THROWS();
 		}
 		if ((fb_link = (fbird_db_link *)zend_fetch_resource2(FBG(default_link), "Firebird link", le_link, le_plink)) == NULL) {
 			RETURN_FALSE;
@@ -272,7 +272,7 @@ PHP_FUNCTION(fbird_set_event_handler)
 
 	/* Validate argument count */
 	if (ZEND_NUM_ARGS() < 2 || ZEND_NUM_ARGS() > 17) {
-		WRONG_PARAM_COUNT;
+		zend_wrong_param_count(); RETURN_THROWS();
 	}
 
 	if (zend_parse_parameters(ZEND_NUM_ARGS(), "+", &args, &num_args) == FAILURE) {
@@ -283,7 +283,7 @@ PHP_FUNCTION(fbird_set_event_handler)
 	if (Z_TYPE(args[0]) != IS_STRING) {
 		/* First argument is resource or Firebird\Connection object, second is callback */
 		if (ZEND_NUM_ARGS() < 3 || ZEND_NUM_ARGS() > 17) {
-			WRONG_PARAM_COUNT;
+			zend_wrong_param_count(); RETURN_THROWS();
 		}
 
 		cb_arg = &args[1];
@@ -308,7 +308,7 @@ PHP_FUNCTION(fbird_set_event_handler)
 	} else {
 		/* First argument is callback (use default link) */
 		if (ZEND_NUM_ARGS() < 2 || ZEND_NUM_ARGS() > 16) {
-			WRONG_PARAM_COUNT;
+			zend_wrong_param_count(); RETURN_THROWS();
 		}
 
 		cb_arg = &args[0];

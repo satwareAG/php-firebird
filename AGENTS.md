@@ -227,6 +227,40 @@ PHP version is a separate step: enumerate it in `release-*.yml`,
 `packages-linux.yml`, `windows-smoke.yml` and the API map in
 `.github/actions/smoke-install-extensions`.
 
+### macOS integration run (Apple Silicon, Homebrew PHP)
+
+The macOS CI job is build-only. A local run against a Firebird server on the
+Mac needs four things, all observed on 2026-12-19 with Homebrew PHP 8.6.0
+and Firebird 5.0.4 from the official pkg:
+
+- Link with an rpath for the client's own dependencies:
+  `make LDFLAGS="-Wl,-rpath,/Library/Frameworks/Firebird.framework/Versions/A/Resources"`.
+  `libfbclient.dylib` references `@rpath/lib/libtommath.dylib` and carries no rpath itself.
+- Run with `DYLD_LIBRARY_PATH=/Library/Frameworks/Firebird.framework/Versions/A/Resources/lib`:
+  the auth plugins (`libSrp`, `libChaCha`) reference `@rpath/lib/libfbclient.dylib`,
+  which PHP's own rpaths cannot resolve.
+- Use `FIREBIRD_HOST=127.0.0.1`, not `localhost`. On macOS a `localhost:` connection runs the
+  engine inside the client process (loopback provider), which fails on `/tmp/firebird`
+  (mode 0770, owner `firebird`).
+- `composer install --no-scripts` first: six tests load `vendor/autoload.php`.
+  `tests/issue779_decfloat_object_handlers.phpt` skips there (it needs `/proc/self/maps`).
+
+### Windows integration run (standalone phpize)
+
+Works with an official NTS runtime, its matching devel pack, the
+php-sdk-binary-tools on `PATH` (for `bison`, `sed`, `re2c`) and a Firebird SDK
+directory (`phpize`, then `configure --with-php-build=<deps> --with-firebird=<sdk>
+--with-pdo-fbird=<sdk>`, then `nmake`), verified 2026-12-19 with PHP 8.4 and
+VS 2022 Build Tools:
+
+- Rename `pdo_fbird\config.w32` away first. `phpize` also picks up the nested
+  file, `--with-pdo-fbird` is registered twice, and `pdo_fbird` is then silently
+  dropped from the Makefile while `nmake` still returns 0. CI uses the buildtree
+  layout and is not affected (#783).
+- Flatten the pdo_fbird sources to the root first (the step
+  `release-windows.yml` calls "Flatten pdo_fbird sources for Windows build").
+- `tests/issue779_decfloat_object_handlers.phpt` skips there (it relies on glibc).
+
 ### zpp default/forwarding changes require wire-observation tests in the same PR (#681)
 
 The #671 class: a zpp-parsed argument (`sync`) silently DISCARDED, plus a
